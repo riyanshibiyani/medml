@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block body %}
+<h1>Appointments</h1>
+<p class="sub">Schedule visits, record encounter notes, and plan follow-up appointments.</p>
+
+<div class="card">
+  <h2>Schedule appointment</h2>
+  {% if patients %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid g3">
+      <div><label for="patient-id">Patient *</label>
+        <select id="patient-id" name="patient_id" required>
+          <option value="">Select a patient</option>
+          {% for patient in patients %}<option value="{{ patient.id }}">{{ patient.name }} (#{{ patient.id }})</option>{% endfor %}
+        </select>
+      </div>
+      <div><label for="scheduled-at">Date and time *</label><input id="scheduled-at" name="scheduled_at" type="datetime-local" required></div>
+      <div><label for="reason">Reason for visit *</label><input id="reason" name="reason" maxlength="300" required placeholder="e.g. Routine check-up"></div>
+    </div>
+    <button class="btn" style="margin-top:14px">Schedule appointment</button>
+  </form>
+  {% else %}
+  <p class="empty">Add a patient record before scheduling an appointment.</p>
+  <a class="btn" href="{{ url_for('patients') }}">Add a patient</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Appointment list</h2>
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <tr><th>Date and time</th><th>Patient</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.scheduled_at }}</td>
+        <td><a href="{{ url_for('patient_detail', pid=row.patient_id) }}">{{ row.patient_name }}</a></td>
+        <td>{{ row.reason }}</td>
+        <td><span class="status {{ row.status }}">{{ row.status }}</span></td>
+        <td>
+          {% if row.status in ('Scheduled', 'Completed') %}
+          <a class="btn sm ghost" href="{{ url_for('appointment_visit', appointment_id=row.id) }}">
+            {{ 'Record visit' if row.status == 'Scheduled' else 'Edit visit note' }}
+          </a>
+          {% endif %}
+          {% if row.status == 'Scheduled' %}
+          <form method="post" action="{{ url_for('appointment_status', appointment_id=row.id) }}" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="status" value="Cancelled">
+            <button class="btn sm danger">Cancel</button>
+          </form>
+          <form method="post" action="{{ url_for('appointment_status', appointment_id=row.id) }}" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="status" value="No-show">
+            <button class="btn sm ghost">Mark no-show</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}<div class="empty">No appointments yet.</div>{% endif %}
+</div>
+{% endblock %}

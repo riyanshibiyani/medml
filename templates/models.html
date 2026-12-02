@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Models{% endblock %}
+{% block body %}
+<h1>Models</h1>
+<p class="sub">Held-out test performance and what each model pays attention to.</p>
+
+<div class="grid g2">
+{% for key, m in info.items() %}
+  <div class="card">
+    <h2>{{ predictors[key].title }}</h2>
+    <p class="hint">{{ m.algorithm }} · {{ m.dataset }}<br>{{ m.train_rows }} training rows · {{ m.test_rows }} test rows</p>
+    <div class="row" style="margin:10px 0">
+      {% if key == 'tumor' %}
+        <div class="stat">{{ (m.accuracy*100)|round(1) }}%<small>Accuracy</small></div>
+        <div class="stat" style="margin-left:24px">{{ m.roc_auc }}<small>ROC AUC</small></div>
+      {% else %}
+        <div class="stat">{{ m.r2 }}<small>R²</small></div>
+        <div class="stat" style="margin-left:24px">{{ m.mae }}<small>Mean abs. error</small></div>
+      {% endif %}
+    </div>
+    <h2 style="margin-top:14px">Feature importance</h2>
+    {% set mx = m.importances.values()|max %}
+    <div class="bars">
+      {% for f, v in m.importances.items()|sort(attribute=1, reverse=true) %}
+      <div class="b"><span class="lab">{{ f }}</span><span class="track"><span class="fill" style="display:block;width:{{ (v/mx*100)|round(1) }}%"></span></span><span>{{ v }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+</div>
+
+<div class="card">
+  <h2>JSON API</h2>
+  <pre style="background:#eef3f6;padding:12px;border-radius:8px;overflow:auto">curl -X POST http://127.0.0.1:5000/api/predict/tumor \
+  -H "Content-Type: application/json" \
+  -d '{"mean radius":20,"mean texture":22,"mean perimeter":132,"mean area":1300,
+       "mean smoothness":0.105,"mean compactness":0.16,"mean concavity":0.2,"mean concave points":0.11}'</pre>
+  <p class="hint">Models: <code>tumor</code>, <code>diabetes</code>. Field names are the labels used on each form.</p>
+</div>
+{% endblock %}

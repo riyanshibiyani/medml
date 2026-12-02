@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Activity history{% endblock %}
+{% block body %}
+<h1>Activity history</h1>
+<p class="sub">Latest patient record changes, deletions, and saved assessments (up to 200 events).</p>
+
+<div class="card">
+  {% if events %}
+  <div class="activity-list">
+    {% for event in events %}
+    <article class="activity-item">
+      <div class="activity-heading">
+        <strong>{{ event.action.replace('_', ' ')|title }}</strong>
+        <time>{{ event.created }}</time>
+      </div>
+      <div class="activity-patient">
+        {% if event.current_patient_id %}
+        <a href="{{ url_for('patient_detail', pid=event.current_patient_id) }}">{{ event.patient_name }}</a>
+        {% else %}
+        {{ event.patient_name }} <span class="hint">(deleted record)</span>
+        {% endif %}
+      </div>
+      <div>{{ event.details }}</div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty">No activity recorded yet. Patient changes and saved assessments will appear here.</div>{% endif %}
+</div>
+{% endblock %}

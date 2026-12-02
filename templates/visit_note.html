@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Visit note · {{ appointment.patient_name }}{% endblock %}
+{% block body %}
+<h1>Visit note</h1>
+<p class="sub">
+  <a href="{{ url_for('patient_detail', pid=appointment.patient_id) }}">{{ appointment.patient_name }}</a>
+  · {{ appointment.scheduled_at }} · {{ appointment.reason }}
+</p>
+
+<div class="card">
+  <h2>{{ 'Update encounter' if appointment.status == 'Completed' else 'Document encounter' }}</h2>
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="margin-bottom:14px">
+      <label for="notes">Visit notes *</label>
+      <textarea id="notes" name="notes" rows="8" maxlength="5000" required>{{ visit.get('notes', '') }}</textarea>
+      <div class="hint">Record the encounter summary and plan. Do not use this educational demo for real patient data.</div>
+    </div>
+    <div class="grid g2">
+      <div>
+        <label for="follow-up-at">Schedule follow-up (optional)</label>
+        <input id="follow-up-at" name="follow_up_at" type="datetime-local" value="{{ visit.get('follow_up_at', '') }}">
+      </div>
+      <div>
+        <label for="follow-up-notes">Follow-up instructions (optional)</label>
+        <textarea id="follow-up-notes" name="follow_up_notes" rows="3" maxlength="1000">{{ visit.get('follow_up_notes', '') }}</textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn">Save visit note</button>
+      <a class="btn ghost" href="{{ url_for('appointments') }}">Back to appointments</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

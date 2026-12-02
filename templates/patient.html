@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block body %}
+<h1>{{ p.name }}</h1>
+<p class="sub">Patient #{{ p.id }} · {{ p.age or '—' }} yrs · {{ p.sex or '—' }} · {{ p.phone or 'no phone' }} · added {{ p.created }}</p>
+
+<div class="card">
+  <h2>Notes</h2>
+  <p>{{ p.notes or 'No notes.' }}</p>
+  <div class="row">
+    <a class="btn" href="{{ url_for('patient_edit', pid=p.id) }}">Edit patient record</a>
+    <a class="btn ghost no-print" href="{{ url_for('patient_summary_pdf', pid=p.id) }}">Download visit summary PDF</a>
+    <button class="btn ghost no-print" type="button" onclick="window.print()">Print patient summary</button>
+    {% for key, cfg in predictors.items() %}
+    <a class="btn" href="{{ url_for('predict', model=key, patient=p.id) }}">New: {{ cfg.title }}</a>
+    {% endfor %}
+    <form method="post" action="{{ url_for('patient_delete', pid=p.id) }}" onsubmit="return confirm('Delete this patient and all their assessments?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn danger">Delete patient</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Appointments and visits</h2>
+  {% if appointments %}
+  <div class="table-wrap">
+    <table>
+      <tr><th>Date and time</th><th>Reason</th><th>Status</th><th>Visit notes / follow-up</th></tr>
+      {% for appointment in appointments %}
+      <tr>
+        <td>{{ appointment.scheduled_at }}</td>
+        <td>{{ appointment.reason }}</td>
+        <td><span class="status {{ appointment.status }}">{{ appointment.status }}</span></td>
+        <td>
+          {% if appointment.visit_notes %}
+          <details><summary>View encounter note</summary>
+            <p style="white-space:pre-wrap">{{ appointment.visit_notes }}</p>
+            {% if appointment.follow_up_notes %}<strong>Follow-up instructions:</strong><p>{{ appointment.follow_up_notes }}</p>{% endif %}
+            {% if appointment.follow_up_at %}<p><strong>Follow-up:</strong> {{ appointment.follow_up_at }}</p>{% endif %}
+          </details>
+          {% elif appointment.status == 'Scheduled' %}
+          <a href="{{ url_for('appointment_visit', appointment_id=appointment.id) }}">Record visit</a>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}<div class="empty">No appointments or visit notes yet.</div>{% endif %}
+  <a class="btn ghost" href="{{ url_for('appointments') }}">Manage appointments</a>
+</div>
+
+{% if trends %}
+<div class="card">
+  <h2>Assessment trends</h2>
+  <p class="hint">Change between the two most recent saved scores for each model. Scores from different models are not comparable.</p>
+  <div class="grid g2">
+    {% for trend in trends %}
+    <div class="card" style="margin:0">
+      <strong>{{ trend.title }}</strong>
+      <p style="margin:8px 0">
+        {{ trend.previous }} → <strong>{{ trend.latest }}</strong>
+        <span class="trend-change">
+          {{ trend.direction }}{% if trend.direction != 'unchanged' %} by {{ trend.change }}{% endif %}
+        </span>
+      </p>
+      <div class="hint">Most recent score compared with the prior score for this model.</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Assessment history</h2>
+  {% if preds %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>When</th><th>Model</th><th>Result</th><th>Level</th><th>Inputs</th></tr>
+    {% for r in preds %}
+    <tr>
+      <td>{{ r.created }}</td>
+      <td>{{ predictors[r.model].title if r.model in predictors else r.model }}</td>
+      <td>{{ r.score }}</td>
+      <td><span class="pill {{ r.level }}">{{ r.level }}</span></td>
+      <td><details><summary>view</summary><small>{% for k, v in json.loads(r.inputs).items() %}{{ k }}: {{ v }}{{ ', ' if not loop.last }}{% endfor %}</small></details></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}<div class="empty">No assessments saved for this patient yet.</div>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Activity history</h2>
+  <p class="hint">Recent patient record changes and saved assessments. Changes show field names, not private note contents.</p>
+  {% if events %}
+  <div class="activity-list">
+    {% for event in events %}
+    <article class="activity-item">
+      <div class="activity-heading">
+        <strong>{{ event.action.replace('_', ' ')|title }}</strong>
+        <time>{{ event.created }}</time>
+      </div>
+      <div>{{ event.details }}</div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty">No activity recorded for this patient yet.</div>{% endif %}
+</div>
+<a href="{{ url_for('patients') }}">← All patients</a>
+{% endblock %}

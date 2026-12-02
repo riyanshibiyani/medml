@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block body %}
+<h1>{{ cfg.title }}</h1>
+<p class="sub">{{ cfg.blurb }}</p>
+
+{% if result %}
+<div class="card result {{ result.level }}">
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <div class="big">{{ result.score }}</div>
+      <div class="hint">{{ result.unit }}</div>
+    </div>
+    <div style="text-align:right">
+      <span class="pill {{ result.level }}" style="font-size:15px">{{ result.label }}</span>
+      {% if result.saved %}<div class="hint">Saved to patient record.</div>{% else %}<div class="hint">Not saved — select a patient to keep this result.</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="row" style="margin-bottom:14px">
+    <strong>Quick fill:</strong>
+    {% for name, vals in cfg.samples.items() %}
+    <button type="button" class="btn sm ghost" data-vals='{{ vals|tojson }}'>{{ name }}</button>
+    {% endfor %}
+  </div>
+  <form method="post" id="f">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="margin-bottom:16px;max-width:360px">
+      <label>Save result to patient (optional)</label>
+      <select name="patient_id">
+        <option value="">— don't save —</option>
+        {% for p in patients %}<option value="{{ p.id }}" {{ 'selected' if p.id == selected }}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="grid g3">
+      {% for name, label, default, step, lo, hi, hint in cfg.spec %}
+      <div>
+        <label for="{{ name }}">{{ label }}</label>
+        <input id="{{ name }}" name="{{ name }}" type="number" step="{{ step }}" min="{{ lo }}" max="{{ hi }}" required
+               value="{{ form_vals.get(name, default) }}">
+        <div class="hint">{{ hint }} {{ '(' ~ lo ~ '–' ~ hi ~ ')' }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="margin-top:18px"><button class="btn">Run prediction</button></div>
+  </form>
+</div>
+
+<script>
+document.querySelectorAll('[data-vals]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var vals = JSON.parse(b.dataset.vals);
+    document.querySelectorAll('#f input[type=number]').forEach(function(el, i){ el.value = vals[i]; });
+  });
+});
+</script>
+{% endblock %}

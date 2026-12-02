@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block body %}
+<h1>Patients</h1>
+<p class="sub">Register patients and open a record to see their assessment history.</p>
+
+<div class="card">
+  <h2>Add patient</h2>
+  <form method="post" action="{{ url_for('patient_new') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid g3">
+      <div><label for="new-name">Full name *</label><input id="new-name" name="name" required maxlength="100"></div>
+      <div><label for="new-age">Age</label><input id="new-age" name="age" type="number" min="0" max="120"></div>
+      <div><label for="new-sex">Sex</label><select id="new-sex" name="sex"><option value="">—</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div><label for="new-phone">Phone</label><input id="new-phone" name="phone" maxlength="30"></div>
+    </div>
+    <div style="margin:12px 0"><label for="new-notes">Notes</label><textarea id="new-notes" name="notes" rows="2" maxlength="1000"></textarea></div>
+    <button class="btn">Add patient</button>
+  </form>
+</div>
+
+<div class="card">
+  <form method="get" class="row search-form" style="margin-bottom:12px">
+    <input name="q" value="{{ q }}" placeholder="Search by name or phone" style="max-width:320px">
+    <button class="btn ghost">Search</button>
+    <a class="btn ghost" href="{{ url_for('patients_export') }}">Export CSV</a>
+  </form>
+  {% if rows %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>#</th><th>Name</th><th>Age</th><th>Sex</th><th>Phone</th><th>Latest result</th><th>Added</th><th></th></tr>
+    {% for p in rows %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td><a href="{{ url_for('patient_detail', pid=p.id) }}">{{ p.name }}</a></td>
+      <td>{{ p.age or '—' }}</td><td>{{ p.sex or '—' }}</td><td>{{ p.phone or '—' }}</td>
+      <td>
+        {% if p.latest_level %}
+        <span class="pill {{ p.latest_level }}">{{ p.latest_level }}</span>
+        {% if p.latest_score is not none %}<small>{{ p.latest_score }}</small>{% endif %}
+        {% else %}<span class="hint">No assessment</span>{% endif %}
+      </td>
+      <td>{{ p.created }}</td>
+      <td class="actions-cell">
+        <a class="btn sm ghost" href="{{ url_for('patient_detail', pid=p.id) }}">Open</a>
+        <a class="btn sm ghost" href="{{ url_for('patient_edit', pid=p.id) }}">Edit</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}<div class="empty">No patients found.</div>{% endif %}
+</div>
+{% endblock %}

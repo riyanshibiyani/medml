@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}MediML{% endblock %} · MediML</title>
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#16252e;--muted:#5d6f7a;--line:#dde5ea;--brand:#0f766e;--brand2:#0b5a54;
+--low:#15803d;--mod:#b45309;--high:#b91c1c;--lowbg:#dcfce7;--modbg:#fef3c7;--highbg:#fee2e2}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--brand);color:#fff}
+.bar{max-width:1100px;margin:auto;padding:0 20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px;padding:14px 0;color:#fff;text-decoration:none}
+nav a{color:#d5f1ee;text-decoration:none;padding:16px 4px;display:inline-block;margin-right:14px}
+nav a:hover,nav a.on{color:#fff;border-bottom:3px solid #fff}
+nav{display:flex;flex-wrap:wrap;align-items:center}
+main{max-width:1100px;margin:24px auto;padding:0 20px}
+h1{margin:0 0 4px;font-size:26px} h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.stat{font-size:34px;font-weight:700;color:var(--brand)}.stat small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wrap table{min-width:620px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #c5d1d8;border-radius:8px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--brand2)}.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.btn.danger{background:#fff;color:var(--high);border:1px solid var(--high)}.btn.sm{padding:5px 10px;font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.Low{background:var(--lowbg);color:var(--low)}.pill.Moderate{background:var(--modbg);color:var(--mod)}.pill.High{background:var(--highbg);color:var(--high)}
+.status{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#eef3f6;color:var(--ink)}
+.status.Scheduled{background:#dbeafe;color:#1d4ed8}.status.Completed{background:var(--lowbg);color:var(--low)}
+.status.Cancelled,.status.No-show{background:#f1f5f9;color:#475569}
+.flash{padding:10px 14px;border-radius:8px;margin-bottom:16px}.flash.ok{background:var(--lowbg);color:var(--low)}.flash.error{background:var(--highbg);color:var(--high)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bars div.b{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}.bars .lab{width:150px;color:var(--muted)}
+.bars .track{flex:1;background:#eef3f6;border-radius:6px;height:14px;overflow:hidden}.bars .fill{height:100%;background:var(--brand)}
+.fill.Low{background:#22c55e}.fill.Moderate{background:#f59e0b}.fill.High{background:#ef4444}
+.result{border-left:6px solid var(--brand)}.result.Low{border-color:#22c55e}.result.Moderate{border-color:#f59e0b}.result.High{border-color:#ef4444}
+.trend-change{display:inline-block;padding:2px 10px;border-radius:99px;background:#eef3f6;color:var(--ink);font-size:12px;font-weight:700}
+.big{font-size:40px;font-weight:800}
+.disc{font-size:12px;color:var(--muted);margin-top:30px;text-align:center}
+.empty{color:var(--muted);padding:12px 0}
+.activity-list{display:grid;gap:12px}
+.activity-item{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.activity-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.activity-heading time{color:var(--muted);font-size:13px;white-space:nowrap}
+.activity-patient{font-weight:600;margin:3px 0}
+a{color:var(--brand)}
+@media(max-width:700px){
+  .bar{padding:0 14px;gap:4px;align-items:flex-start;flex-direction:column}
+  .logo{padding:10px 0 2px}
+  nav{width:100%;gap:0 12px}
+  nav a{padding:8px 0;margin:0;font-size:14px}
+  main{margin:16px auto;padding:0 12px}
+  h1{font-size:23px}
+  .card{padding:14px;border-radius:10px;margin-bottom:14px}
+  .grid.g2,.grid.g3{grid-template-columns:minmax(0,1fr)}
+  .row{align-items:stretch}
+  .row>.btn,.row>form{flex:1 1 100%}
+  .row>form .btn{width:100%}
+  .search-form input{max-width:none!important;flex:1 1 100%}
+  .search-form .btn{flex:1 1 auto;text-align:center}
+  .stat{font-size:29px}
+  .bars .lab{width:110px;flex:0 0 110px}
+  .table-wrap table{min-width:680px}
+  .activity-heading{align-items:flex-start;flex-direction:column;gap:2px}
+  input,select,textarea,.btn{font-size:16px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  header,.no-print,.disc{display:none!important}
+  main{max-width:none;margin:0;padding:0}
+  .card{break-inside:avoid;border-color:#bbb}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="{{ url_for('dashboard') }}">⚕ MediML</a>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint=='dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('patients') }}" class="{{ 'on' if request.endpoint in ('patients','patient_detail') }}">Patients</a>
+    <a href="{{ url_for('appointments') }}" class="{{ 'on' if request.endpoint in ('appointments','appointment_visit') }}">Appointments</a>
+    <a href="{{ url_for('assessments') }}" class="{{ 'on' if request.endpoint=='assessments' }}">Assessments</a>
+    <a href="{{ url_for('predict', model='tumor') }}" class="{{ 'on' if request.view_args and request.view_args.get('model')=='tumor' }}">Tumour screening</a>
+    <a href="{{ url_for('predict', model='diabetes') }}" class="{{ 'on' if request.view_args and request.view_args.get('model')=='diabetes' }}">Diabetes risk</a>
+    <a href="{{ url_for('model_info') }}" class="{{ 'on' if request.endpoint=='model_info' }}">Models</a>
+    <a href="{{ url_for('activity') }}" class="{{ 'on' if request.endpoint=='activity' }}">Activity</a>
+  </nav>
+</div></header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+  <p class="disc">Educational decision-support demo trained on public datasets. Not a medical device — never use it as a substitute for clinical judgement.</p>
+</main>
+</body>
+</html>

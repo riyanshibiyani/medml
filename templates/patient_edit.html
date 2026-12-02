@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ p.name }}{% endblock %}
+{% block body %}
+<h1>Edit patient record</h1>
+<p class="sub">Update details for patient #{{ p.id }}. Existing assessment history will not be changed.</p>
+
+<div class="card">
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('patient_edit', pid=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid g3">
+      <div>
+        <label for="name">Full name *</label>
+        <input id="name" name="name" required maxlength="100" value="{{ form_vals.get('name', '') }}">
+      </div>
+      <div>
+        <label for="age">Age</label>
+        <input id="age" name="age" type="number" min="0" max="120"
+               value="{{ form_vals.get('age') if form_vals.get('age') is not none else '' }}">
+      </div>
+      <div>
+        <label for="sex">Sex</label>
+        <select id="sex" name="sex">
+          <option value="" {{ 'selected' if not form_vals.get('sex') }}>—</option>
+          {% for option in ['Male', 'Female', 'Other'] %}
+          <option value="{{ option }}" {{ 'selected' if form_vals.get('sex') == option }}>{{ option }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" maxlength="30" value="{{ form_vals.get('phone', '') }}">
+      </div>
+    </div>
+    <div style="margin:12px 0">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="4" maxlength="1000">{{ form_vals.get('notes', '') }}</textarea>
+    </div>
+    <div class="row">
+      <button class="btn" type="submit">Save changes</button>
+      <a class="btn ghost" href="{{ url_for('patient_detail', pid=p.id) }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

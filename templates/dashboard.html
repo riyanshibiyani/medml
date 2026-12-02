@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<h1>Dashboard</h1>
+<p class="sub">Overview of patients, appointments, and ML screening demonstrations.</p>
+
+<div class="grid g3">
+  <div class="card"><div class="stat">{{ stats.patients }}<small>Registered patients</small></div></div>
+  <div class="card"><div class="stat">{{ stats.predictions }}<small>Saved assessments</small></div></div>
+  <div class="card"><div class="stat" style="color:var(--high)">{{ stats.high }}<small>High-risk results</small></div></div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Upcoming appointments</h2>
+    {% if upcoming_appointments %}
+    <div class="table-wrap">
+      <table>
+        <tr><th>Date and time</th><th>Patient</th><th>Reason</th></tr>
+        {% for appointment in upcoming_appointments %}
+        <tr>
+          <td>{{ appointment.scheduled_at }}</td>
+          <td><a href="{{ url_for('patient_detail', pid=appointment.patient_id) }}">{{ appointment.patient_name }}</a></td>
+          <td>{{ appointment.reason }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}<div class="empty">No upcoming appointments.</div>{% endif %}
+    <a class="btn ghost" href="{{ url_for('appointments') }}">Open appointment schedule</a>
+  </div>
+  <div class="card">
+    <h2>Risk level distribution</h2>
+    {% set total = stats.predictions or 1 %}
+    <div class="bars">
+      {% for lv in ['Low','Moderate','High'] %}
+      {% set n = levels.get(lv, 0) %}
+      <div class="b"><span class="lab">{{ lv }}</span><span class="track"><span class="fill {{ lv }}" style="display:block;width:{{ (n/total*100)|round(1) }}%"></span></span><span>{{ n }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Run an assessment</h2>
+    <div class="row">
+      {% for key, cfg in predictors.items() %}
+      <a class="btn" href="{{ url_for('predict', model=key) }}">{{ cfg.title }}</a>
+      {% endfor %}
+    </div>
+    <p class="hint" style="margin-top:12px">Pick a patient on the form to save the result to their record.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Find saved assessments</h2>
+  <p class="hint">Filter results by patient, model, risk level, or date.</p>
+  <a class="btn" href="{{ url_for('assessments') }}">Search assessments</a>
+</div>
+
+<div class="card">
+  <h2>Recent assessments</h2>
+  {% if recent %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>When</th><th>Patient</th><th>Model</th><th>Result</th><th>Level</th></tr>
+    {% for r in recent %}
+    <tr>
+      <td>{{ r.created }}</td>
+      <td><a href="{{ url_for('patient_detail', pid=r.patient_id) }}">{{ r.patient }}</a></td>
+      <td>{{ predictors[r.model].title if r.model in predictors else r.model }}</td>
+      <td>{{ r.score }}</td>
+      <td><span class="pill {{ r.level }}">{{ r.level }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}<div class="empty">No assessments yet. Add a patient, then run a screening.</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Assessments{% endblock %}
+{% block body %}
+<h1>Saved assessments</h1>
+<p class="sub">Search saved patient assessments by name, model, risk level, and date range.</p>
+
+<div class="card">
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <form method="get" action="{{ url_for('assessments') }}">
+    <div class="grid g3">
+      <div>
+        <label for="patient">Patient name</label>
+        <input id="patient" name="patient" value="{{ filters.patient }}" maxlength="100"
+               placeholder="Search patient">
+      </div>
+      <div>
+        <label for="model">Model</label>
+        <select id="model" name="model">
+          <option value="">All models</option>
+          {% for key, cfg in predictors.items() %}
+          <option value="{{ key }}" {{ 'selected' if filters.model == key }}>{{ cfg.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="level">Risk level</label>
+        <select id="level" name="level">
+          <option value="">All levels</option>
+          {% for level in ['Low', 'Moderate', 'High'] %}
+          <option value="{{ level }}" {{ 'selected' if filters.level == level }}>{{ level }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="date_from">From date</label>
+        <input id="date_from" name="date_from" type="date" value="{{ filters.date_from }}">
+      </div>
+      <div>
+        <label for="date_to">To date</label>
+        <input id="date_to" name="date_to" type="date" value="{{ filters.date_to }}">
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" type="submit">Apply filters</button>
+      <a class="btn ghost" href="{{ url_for('assessments') }}">Clear filters</a>
+    </div>
+  </form>
+</div>
+
+{% if not error %}
+<div class="card">
+  <p class="sub">{{ total }} result{{ '' if total == 1 else 's' }}{% if total > rows|length %} · Showing latest {{ rows|length }} (maximum 500){% endif %}</p>
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Patient</th><th>Model</th><th>Score</th><th>Risk</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.created }}</td>
+          <td><a href="{{ url_for('patient_detail', pid=row.patient_id) }}">{{ row.patient_name }}</a></td>
+          <td>{{ predictors[row.model].title if row.model in predictors else row.model }}</td>
+          <td>{{ row.score }}</td>
+          <td><span class="pill {{ row.level }}">{{ row.level }}</span></td>
+          <td><a class="btn sm ghost" href="{{ url_for('patient_detail', pid=row.patient_id) }}">Open patient</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty">No saved assessments match these filters.</div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
